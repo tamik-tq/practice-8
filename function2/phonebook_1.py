@@ -1,19 +1,16 @@
-# phonebook.py
-# Главный файл. Отсюда мы вызываем все функции и процедуры из базы данных.
+
 
 from function2.connect import get_connection
 
 
-# -----------------------------------------------
-# 1. Поиск по шаблону
-# -----------------------------------------------
+
 def search(pattern):
     conn = get_connection()
     cur = conn.cursor()
 
-    # Вызываем функцию search_phonebook из functions.sql
+    
     cur.execute("SELECT * FROM search_phonebook(%s);", (pattern,))
-    rows = cur.fetchall()  # получаем все найденные строки
+    rows = cur.fetchall()  
 
     print(f"\nРезультаты поиска по '{pattern}':")
     if rows:
@@ -26,16 +23,14 @@ def search(pattern):
     conn.close()
 
 
-# -----------------------------------------------
-# 2. Добавить или обновить пользователя
-# -----------------------------------------------
+
 def upsert(name, surname, phone):
     conn = get_connection()
     cur = conn.cursor()
 
-    # Вызываем процедуру upsert_user из procedures.sql
+    
     cur.execute("CALL upsert_user(%s, %s, %s);", (name, surname, phone))
-    conn.commit()  # сохраняем изменения в БД
+    conn.commit()  
 
     print(f"Готово: {name} {surname} — {phone}")
 
@@ -43,18 +38,16 @@ def upsert(name, surname, phone):
     conn.close()
 
 
-# -----------------------------------------------
-# 3. Добавить много пользователей сразу
-# -----------------------------------------------
+
 def insert_many(names, phones):
     conn = get_connection()
     cur = conn.cursor()
 
-    # Передаём два массива в процедуру insert_many из procedures.sql
+    
     cur.execute("CALL insert_many(%s, %s);", (names, phones))
     conn.commit()
 
-    # Смотрим какие записи не прошли проверку
+    
     cur.execute("SELECT * FROM invalid_users;")
     bad_rows = cur.fetchall()
 
@@ -69,14 +62,12 @@ def insert_many(names, phones):
     conn.close()
 
 
-# -----------------------------------------------
-# 4. Показать записи постранично
-# -----------------------------------------------
+
 def show_page(limit, offset):
     conn = get_connection()
     cur = conn.cursor()
 
-    # Вызываем функцию get_page из functions.sql
+    
     cur.execute("SELECT * FROM get_page(%s, %s);", (limit, offset))
     rows = cur.fetchall()
 
@@ -91,14 +82,12 @@ def show_page(limit, offset):
     conn.close()
 
 
-# -----------------------------------------------
-# 5. Удалить пользователя
-# -----------------------------------------------
+
 def delete(name=None, phone=None):
     conn = get_connection()
     cur = conn.cursor()
 
-    # Передаём None если параметр не нужен
+    
     cur.execute("CALL delete_user(%s, %s);", (name, phone))
     conn.commit()
 
@@ -108,9 +97,7 @@ def delete(name=None, phone=None):
     conn.close()
 
 
-# -----------------------------------------------
-# Запуск: тестируем все функции
-# -----------------------------------------------
+
 if __name__ == "__main__":
 
     print("=== Добавляем пользователей ===")
